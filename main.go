@@ -32,6 +32,29 @@ func printSummary(c *catalog.Catalog) {
 }
 
 func main() {
-	// TODO: register two deferred calls and run the sequence in the brief.
-	// Add the fmt import when you start printing.
+	var c catalog.Catalog
+
+	// deferred calls run last-in-first-out, so CLOSED is registered first
+	defer fmt.Println("CLOSED")
+	defer printSummary(&c)
+
+	adds := []struct {
+		id    int
+		title string
+	}{{42, "Dune"}, {7, "Solaris"}, {42, "Other"}, {0, "Dune"}}
+	for _, a := range adds {
+		fmt.Println("ADD", a.id, c.Add(a.id, a.title))
+	}
+
+	loans := [][2]int{{42, 14}, {42, 7}, {7, 0}, {99, 10}, {7, 30}}
+	for _, l := range loans {
+		fmt.Println("BORROW", l[0], l[1], c.Borrow(l[0], l[1]))
+	}
+
+	fmt.Println("RETURN", 42, c.Return(42))
+
+	for _, b := range c.Books() {
+		fmt.Println(describe(&c, b.ID))
+	}
+	fmt.Println(describe(&c, 99))
 }
