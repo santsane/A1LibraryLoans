@@ -50,16 +50,32 @@ func (c *Catalog) Books() []Book {
 }
 
 func ValidPeriod(days int) bool {
-	// TODO: check both limits.
-	return false
+	return days >= 1 && days <= MaxLoanDays
 }
 
 func (c *Catalog) Borrow(id, days int) string {
-	// TODO: check errors in the order given in the brief.
-	return ""
+	pos, ok := c.index[id]
+	if !ok {
+		return "MISSING"
+	}
+	if !ValidPeriod(days) {
+		return "INVALID_DAYS"
+	}
+	if c.books[pos].LoanDays != 0 {
+		return "ON_LOAN"
+	}
+	c.books[pos].LoanDays = days
+	return "OK"
 }
 
 func (c *Catalog) Return(id int) string {
-	// TODO: update the book only on a successful return.
-	return ""
+	pos, ok := c.index[id]
+	if !ok {
+		return "MISSING"
+	}
+	if c.books[pos].LoanDays == 0 {
+		return "AVAILABLE"
+	}
+	c.books[pos].LoanDays = 0
+	return "OK"
 }
