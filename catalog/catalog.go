@@ -1,32 +1,52 @@
 package catalog
 
+// MaxLoanDays is the longest loan period allowed.
+const MaxLoanDays = 30
+
 type Book struct {
 	ID       int
 	Title    string
-	LoanDays int
+	LoanDays int // 0 means the book is available
 }
 
 type Finder interface {
 	Lookup(id int) (Book, bool)
 }
 
+// Catalog keeps books in arrival order (books) and remembers where each
+// ID is stored (index). The zero value is ready to use.
 type Catalog struct {
-	// TODO: add private storage for ordered books and an ID index.
+	books []Book
+	index map[int]int // book ID -> position in books
 }
 
 func (c *Catalog) Add(id int, title string) bool {
-	// TODO: validate the record and add it once.
-	return false
+	if id < 0 || title == "" {
+		return false
+	}
+	if _, exists := c.index[id]; exists {
+		return false
+	}
+	if c.index == nil { // a nil map can be read but not written
+		c.index = make(map[int]int)
+	}
+	c.index[id] = len(c.books)
+	c.books = append(c.books, Book{ID: id, Title: title})
+	return true
 }
 
 func (c *Catalog) Lookup(id int) (Book, bool) {
-	// TODO: find the ID using your index.
-	return Book{}, false
+	pos, ok := c.index[id] // ok is what tells a miss from position 0
+	if !ok {
+		return Book{}, false
+	}
+	return c.books[pos], true
 }
 
 func (c *Catalog) Books() []Book {
-	// TODO: return an independent copy in arrival order.
-	return nil
+	out := make([]Book, len(c.books))
+	copy(out, c.books)
+	return out
 }
 
 func ValidPeriod(days int) bool {
